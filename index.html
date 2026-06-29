@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stride & Reflect">
+<title>Stride & Reflect</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0F172A;color:#F8FAFC;font-family:-apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;min-height:100vh;max-width:430px;margin:0 auto}
+button{cursor:pointer;font-family:inherit}
+textarea{font-family:inherit}
+.header{padding:20px 20px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #1E293B}
+.logo-wrap{flex-shrink:0}
+.header-text{flex:1}
+.app-title{font-weight:800;font-size:18px;letter-spacing:-0.3px}
+.app-title span{color:#3B82F6}
+.app-sub{font-size:11px;color:#64748B;margin-top:1px}
+.streak-wrap{display:flex;flex-direction:column;align-items:center}
+.streak-fire{font-size:22px}
+.streak-count{font-size:11px;font-weight:700;color:#F97316}
+.progress-wrap{padding:12px 20px 0}
+.progress-top{display:flex;justify-content:space-between;margin-bottom:6px}
+.progress-label{font-size:12px;color:#94A3B8}
+.progress-count{font-size:12px;color:#3B82F6;font-weight:600}
+.progress-bar-bg{background:#1E293B;border-radius:8px;height:8px}
+.progress-bar-fill{background:linear-gradient(90deg,#2563EB,#06B6D4);border-radius:8px;height:8px;transition:width 0.5s ease}
+.progress-dots{display:flex;justify-content:space-between;margin-top:8px}
+.progress-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;transition:background 0.3s}
+.progress-dot.done{background:#2563EB}
+.progress-dot.todo{background:#1E293B}
+.celebration{margin:12px 20px 0;background:linear-gradient(135deg,#1D4ED8,#0E7490);border-radius:14px;padding:16px 20px;position:relative}
+.celebration-close{position:absolute;top:10px;right:14px;background:none;border:none;color:white;font-size:16px}
+.celebration-emoji{font-size:28px;margin-bottom:4px}
+.celebration-title{font-weight:800;font-size:16px}
+.celebration-text{font-size:13px;color:#BAE6FD;margin-top:4px}
+.tabs{display:flex;padding:16px 12px 0;gap:6px}
+.tab{flex:1;min-width:0;padding:8px 4px;border-radius:10px;border:none;font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all 0.2s;position:relative}
+.tab.active{background:#2563EB;color:white}
+.tab.inactive{background:#1E293B;color:#94A3B8}
+.tab-emoji{font-size:18px}
+.tab-dot{position:absolute;top:4px;right:4px;width:8px;height:8px;background:#10B981;border-radius:50%}
+.content{flex:1;padding:20px 20px 100px}
+h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.subtitle{font-size:13px;color:#94A3B8;margin-bottom:20px}
+.card{background:#1E293B;border-radius:14px;padding:16px;margin-bottom:16px;border:1px solid #334155}
+.btn-primary{background:linear-gradient(135deg,#2563EB,#0891B2);color:white;border:none;border-radius:14px;padding:14px;font-weight:700;font-size:15px;width:100%;transition:opacity 0.2s}
+.btn-primary:disabled{background:#1E293B;color:#475569;cursor:not-allowed}
+.btn-secondary{background:#1E293B;color:white;border:none;border-radius:10px;padding:10px 20px;font-weight:700;font-size:14px}
+.success-card{background:#064E3B;border-radius:12px;padding:14px 20px;text-align:center;color:#34D399}
+.done-text{margin-top:12px;color:#10B981;font-size:13px;font-weight:600;text-align:center}
+/* Breathe */
+.breathe-center{text-align:center}
+.breathe-circle-wrap{position:relative;width:200px;height:200px;margin:0 auto 24px}
+.breathe-glow{position:absolute;inset:0;border-radius:50%;transition:all 1s ease;filter:blur(20px)}
+.breathe-circle{position:absolute;inset:20px;border-radius:50%;transition:all 1s ease;display:flex;align-items:center;justify-content:center}
+.breathe-label{font-size:26px;font-weight:800}
+.breathe-timer{font-size:13px;color:#94A3B8}
+.breathe-phases{display:flex;justify-content:center;gap:8px;margin-bottom:24px}
+.phase-item{text-align:center;transition:opacity 0.3s}
+.phase-dot{width:8px;height:8px;border-radius:50%;margin:0 auto 4px}
+.phase-label{font-size:10px;color:#64748B}
+.cycles-text{margin-bottom:20px;font-size:13px;color:#64748B}
+.start-btn{background:linear-gradient(135deg,#2563EB,#0891B2);color:white;border:none;border-radius:14px;padding:14px 40px;font-weight:700;font-size:16px}
+.pause-btn{background:#1E293B;color:white;border:none;border-radius:14px;padding:14px 40px;font-weight:700;font-size:16px}
+/* Sounds */
+.sounds-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.sound-btn{border-radius:14px;padding:20px 12px;border:1px solid #334155;color:white;text-align:center;transition:all 0.2s}
+.sound-btn.active{background:linear-gradient(135deg,#1D4ED8,#0E7490);border-color:#3B82F6}
+.sound-btn.inactive{background:#1E293B}
+.sound-emoji{font-size:36px;margin-bottom:8px}
+.sound-name{font-weight:600;font-size:14px}
+.sound-playing{font-size:11px;color:#BAE6FD;margin-top:4px}
+.timer-display{background:#1E293B;border-radius:14px;padding:16px 20px;text-align:center}
+.timer-label{font-size:13px;color:#94A3B8;margin-bottom:4px}
+.timer-time{font-size:32px;font-weight:800;color:#3B82F6}
+.timer-hint{font-size:11px;color:#64748B;margin-top:4px}
+/* Journal */
+.activity-ref{background:#1E293B;border-radius:12px;padding:12px 16px;margin-bottom:16px;border-left:3px solid #FC4C02}
+.activity-ref-label{font-size:11px;color:#FC4C02;font-weight:600;margin-bottom:4px}
+.activity-ref-name{font-weight:700}
+.activity-ref-stats{font-size:12px;color:#94A3B8;margin-top:2px}
+.prompt-tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}
+.prompt-tab{flex-shrink:0;padding:6px 14px;border-radius:20px;border:none;font-size:12px}
+.prompt-tab.active{background:#2563EB;color:white}
+.prompt-tab.inactive{background:#1E293B;color:#94A3B8}
+.prompt-text{font-size:14px;font-weight:600;margin-bottom:12px;line-height:1.5;color:#E2E8F0}
+textarea{width:100%;min-height:120px;background:#0F172A;border:1px solid #334155;border-radius:10px;padding:12px;color:#F8FAFC;font-size:14px;resize:none;line-height:1.6}
+.char-count{font-size:11px;color:#475569;margin-top:6px}
+/* Progress */
+.connect-card{background:#1E293B;border-radius:16px;padding:28px 20px;text-align:center;margin-bottom:20px;border:1px solid #334155}
+.connect-emoji{font-size:48px;margin-bottom:12px}
+.connect-title{font-weight:800;font-size:17px;margin-bottom:6px}
+.connect-desc{font-size:13px;color:#94A3B8;margin-bottom:20px;line-height:1.6}
+.strava-btn{background:#FC4C02;border:none;border-radius:12px;padding:14px 32px;color:white;font-weight:800;font-size:15px}
+.connect-hint{font-size:11px;color:#475569;margin-top:12px}
+.athlete-card{background:#431407;border:1px solid #FC4C02;border-radius:14px;padding:14px 16px;margin-bottom:20px;display:flex;align-items:center;gap:12px}
+.athlete-avatar{width:40px;height:40px;border-radius:50%;background:#FC4C02;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex-shrink:0}
+.athlete-name{font-weight:700;font-size:14px}
+.athlete-status{font-size:11px;color:#FB923C}
+.disconnect-btn{background:none;border:1px solid #7C2D12;border-radius:8px;padding:5px 12px;color:#FB923C;font-size:11px;font-weight:600;margin-left:auto}
+.activity-card{background:#1E293B;border-radius:14px;padding:16px;margin-bottom:14px;border:1px solid #334155}
+.activity-header{display:flex;justify-content:space-between;margin-bottom:10px}
+.activity-name{font-weight:700;font-size:15px;margin-bottom:2px}
+.activity-meta{font-size:11px;color:#64748B}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
+.stat-box{background:#0F172A;border-radius:8px;padding:8px 6px;text-align:center}
+.stat-icon{font-size:14px}
+.stat-val{font-size:11px;color:#94A3B8;margin-top:2px}
+.mood-section{margin-bottom:10px}
+.mood-label{font-size:11px;color:#64748B;margin-bottom:6px}
+.mood-tags{display:flex;flex-wrap:wrap;gap:6px}
+.mood-tag{padding:4px 10px;border-radius:20px;border:none;font-size:11px;transition:all 0.15s}
+.mood-tag.active{background:#2563EB;color:white}
+.mood-tag.inactive{background:#0F172A;color:#94A3B8}
+.reflect-btn{width:100%;background:linear-gradient(135deg,#1D4ED8,#0E7490);border:none;border-radius:10px;padding:10px;color:white;font-weight:700;font-size:13px}
+.empty-state{background:#1E293B;border-radius:14px;padding:24px;text-align:center;color:#64748B}
+.empty-emoji{font-size:36px;margin-bottom:8px}
+.empty-title{font-weight:600;margin-bottom:4px}
+.empty-desc{font-size:13px}
+/* Community */
+.post-box{background:#1E293B;border-radius:14px;padding:14px;margin-bottom:20px}
+.post-item{background:#1E293B;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.post-header{display:flex;gap:10px;margin-bottom:8px}
+.post-avatar{width:36px;height:36px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.post-user{font-weight:700;font-size:13px}
+.post-time{font-size:11px;color:#64748B}
+.post-text{font-size:14px;line-height:1.6;color:#CBD5E1;margin-bottom:10px}
+.post-actions{display:flex;gap:16px;font-size:12px;color:#475569}
+.error-box{background:#450A0A;border-radius:10px;padding:10px 14px;font-size:13px;color:#FCA5A5;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────
+const STRAVA_CLIENT_ID = "26170";
+const BACKEND_URL = "https://stride-reflect-backend.onrender.com";
+
+// ── DATA ─────────────────────────────────────────────────────────────────
+const TABS = [
+  {id:"breathe",label:"Breathe",emoji:"🌿"},
+  {id:"sounds",label:"Sounds",emoji:"🌊"},
+  {id:"journal",label:"Journal",emoji:"📓"},
+  {id:"progress",label:"Progress",emoji:"🏃"},
+  {id:"community",label:"Community",emoji:"💬"}
+];
+const BREATH_PHASES = [
+  {label:"Inhale",duration:4,color:"#3B82F6"},
+  {label:"Hold",duration:4,color:"#8B5CF6"},
+  {label:"Exhale",duration:6,color:"#06B6D4"},
+  {label:"Rest",duration:2,color:"#10B981"}
+];
+const SOUNDS = [
+  {id:"rain",label:"Rain",emoji:"🌧️",url:"https://www.soundjay.com/nature/sounds/rain-01.mp3"},
+  {id:"forest",label:"Forest",emoji:"🌲",url:"https://www.soundjay.com/nature/sounds/forest-1.mp3"},
+  {id:"waves",label:"Ocean",emoji:"🌊",url:"https://www.soundjay.com/nature/sounds/ocean-wave-1.mp3"},
+  {id:"fire",label:"Fire",emoji:"🔥",url:"https://www.soundjay.com/nature/sounds/fire-1.mp3"}
+];
+const JOURNAL_PROMPTS = [
+  "How did your body feel during today's workout?",
+  "What went well, and what would you change?",
+  "Rate your energy level (1–10) and describe why.",
+  "What are you proud of from today's session?",
+  "How are you feeling emotionally right now?"
+];
+const MOOD_TAGS = ["😤 Crushed it","😊 Felt great","😐 Solid effort","😓 Tough day","🔥 In the zone","💤 Low energy"];
+const COMMUNITY_POSTS = [
+  {id:1,user:"Sophie K.",avatar:"SK",text:"Hit a new 5K PB today! 22:14 🎉 Breathwork after helped so much with recovery.",likes:14,replies:3,time:"2h ago"},
+  {id:2,user:"Marcus T.",avatar:"MT",text:"Anyone else find the box breathing after long runs game-changing? Week 3 and sleep is so much better.",likes:9,replies:5,time:"5h ago"},
+  {id:3,user:"Anika R.",avatar:"AR",text:"Strava sync worked perfectly 👌 Love seeing my zones pulled in automatically before journaling.",likes:21,replies:7,time:"1d ago"}
+];
+
+// ── HELPERS ───────────────────────────────────────────────────────────────
+function fmtDist(m){return m>=1000?(m/1000).toFixed(2)+" km":m+" m"}
+function fmtTime(s){const h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sec=s%60;return h>0?h+"h "+m+"m":m+"m "+String(sec).padStart(2,"0")+"s"}
+function fmtDate(iso){const d=new Date(iso),now=new Date(),diff=Math.floor((now-d)/86400000);if(diff===0)return"Today";if(diff===1)return"Yesterday";if(diff<7)return diff+" days ago";return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+function fmtPace(mps,type){if(!mps||mps===0)return"—";if(type==="Ride"||type==="VirtualRide"){return(mps*3.6).toFixed(1)+" km/h"}const s=1000/mps,m=Math.floor(s/60),sec=Math.round(s%60);return m+":"+String(sec).padStart(2,"0")+"/km"}
+const SPORT_EMOJI={Run:"🏃",Ride:"🚴",Swim:"🏊",Walk:"🚶",Hike:"🥾",WeightTraining:"🏋️",Yoga:"🧘",Workout:"💪"};
+
+// ── SVG LOGO ──────────────────────────────────────────────────────────────
+function logoSVG(size){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="50" fill="#2563EB"/>
+    <g transform="translate(50,50)">
+      <circle cx="4" cy="-22" r="5" fill="white"/>
+      <path d="M4 -17 L2 -4" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      <path d="M2 -13 L-8 -7" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M2 -13 L10 -9" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M2 -4 L-6 6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M2 -4 L8 5" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M-6 6 L-10 6" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M8 5 L13 8" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <text x="50" y="88" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="system-ui" letter-spacing="1">STRIDE & REFLECT</text>
+  </svg>`;
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+let state = {
+  tab: "breathe",
+  streak: 4,
+  completed: {breathe:false,sounds:false,journal:false,progress:false,community:false},
+  showCelebration: false,
+  selectedActivity: null,
+  stravaToken: null,
+  stravaAthlete: null,
+  stravaActivities: [],
+  stravaLoading: false,
+  stravaError: null,
+  // Breathe
+  breatheRunning: false,
+  breathePhase: 0,
+  breatheSeconds: 0,
+  breatheCycles: 0,
+  // Sounds
+  activeSound: null,
+  soundTimer: 0,
+  // Journal
+  journalPrompt: 0,
+  journalEntry: "",
+  journalSaved: false,
+  // Progress
+  moodTags: {},
+  // Community
+  posts: [...COMMUNITY_POSTS],
+  draft: ""
+};
+
+let breatheInterval = null;
+let soundInterval = null;
+
+function setState(updates){
+  Object.assign(state, updates);
+  render();
+}
+
+// ── STRAVA OAUTH ──────────────────────────────────────────────────────────
+const REDIRECT_URI = window.location.href.split("?")[0];
+
+function stravaConnect(){
+  const url = `https://www.strava.com/oauth/authorize?client_id=${STRAVA_CLIENT_ID}&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&response_type=code&approval_prompt=auto&scope=activity:read_all`;
+  window.location.href = url;
+}
+
+function stravaDisconnect(){
+  setState({stravaToken:null,stravaAthlete:null,stravaActivities:[],stravaError:null});
+}
+
+async function handleOAuthCallback(){
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get("code");
+  const error = params.get("error");
+  if(error){setState({stravaError:"Strava authorisation was denied."});window.history.replaceState({},"",window.location.pathname);return;}
+  if(code && !state.stravaToken){
+    setState({stravaLoading:true,stravaError:null});
+    window.history.replaceState({},"",window.location.pathname);
+    try{
+      const res = await fetch(`${BACKEND_URL}/token`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
+      const data = await res.json();
+      if(!data.access_token) throw new Error(data.error||"Token exchange failed");
+      setState({stravaToken:data.access_token,stravaAthlete:data.athlete,stravaLoading:false});
+      const acts = await fetch("https://www.strava.com/api/v3/athlete/activities?per_page=10",{headers:{Authorization:`Bearer ${data.access_token}`}});
+      const actsData = await acts.json();
+      setState({stravaActivities:actsData,tab:"progress"});
+      markDone("progress");
+    }catch(e){setState({stravaLoading:false,stravaError:e.message});}
+  }
+}
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────
+function markDone(id){
+  const completed = {...state.completed,[id]:true};
+  const allDone = Object.values(completed).every(Boolean);
+  setState({completed});
+  if(allDone && !state.showCelebration){
+    setState({streak:state.streak+1,showCelebration:true});
+  }
+}
+
+function startBreathe(){
+  if(breatheInterval) return;
+  breatheInterval = setInterval(()=>{
+    let s = state.breatheSeconds + 1;
+    let phase = state.breathePhase;
+    let cycles = state.breatheCycles;
+    let acc = 0;
+    let newPhase = 0;
+    for(let i=0;i<BREATH_PHASES.length;i++){
+      acc += BREATH_PHASES[i].duration;
+      if(s < acc){newPhase=i;break;}
+      if(i===BREATH_PHASES.length-1){
+        s=0; newPhase=0;
+        cycles++;
+        if(cycles>=5 && !state.completed.breathe) markDone("breathe");
+      }
+    }
+    setState({breatheSeconds:s,breathePhase:newPhase,breatheCycles:cycles});
+  },1000);
+}
+
+function pauseBreathe(){
+  clearInterval(breatheInterval);
+  breatheInterval = null;
+  setState({breatheRunning:false});
+}
+
+function toggleBreathe(){
+  if(state.breatheRunning){pauseBreathe();}
+  else{startBreathe();setState({breatheRunning:true});}
+}
+
+// Audio player
+let currentAudio = null;
+
+function toggleSound(id){
+  const newActive = state.activeSound === id ? null : id;
+  
+  // Stop current audio
+  if(currentAudio){
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+  
+  // Stop timer
+  if(soundInterval){clearInterval(soundInterval);soundInterval=null;}
+  
+  // Start new audio and timer
+  if(newActive){
+    const sound = SOUNDS.find(s=>s.id===newActive);
+    if(sound){
+      currentAudio = new Audio(sound.url);
+      currentAudio.loop = true;
+      currentAudio.volume = 0.7;
+      currentAudio.play().catch(e=>{
+        // Fallback: use Web Audio API to generate tones if URL fails
+        playGeneratedSound(newActive);
+      });
+    }
+    soundInterval = setInterval(()=>{
+      const t = state.soundTimer + 1;
+      if(t>=60 && !state.completed.sounds) markDone("sounds");
+      setState({soundTimer:t});
+    },1000);
+  }
+  if(!newActive) stopGeneratedSound();
+  setState({activeSound:newActive,soundTimer:0});
+}
+
+// Web Audio fallback - generates ambient sounds
+let audioCtx = null;
+let audioNodes = [];
+
+function stopGeneratedSound(){
+  audioNodes.forEach(n=>{try{n.stop();}catch(e){}});
+  audioNodes = [];
+}
+
+function playGeneratedSound(type){
+  stopGeneratedSound();
+  if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  
+  if(type==="rain"){
+    // White noise for rain
+    const bufferSize = 4096;
+    const node = audioCtx.createScriptProcessor(bufferSize,1,1);
+    node.onaudioprocess = e=>{
+      const out = e.outputBuffer.getChannelData(0);
+      for(let i=0;i<bufferSize;i++) out[i] = (Math.random()*2-1)*0.15;
+    };
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = 1000;
+    filter.Q.value = 0.5;
+    node.connect(filter);
+    filter.connect(audioCtx.destination);
+    audioNodes.push(node);
+  } else if(type==="waves"){
+    // LFO modulated noise for waves
+    const bufferSize = 4096;
+    const node = audioCtx.createScriptProcessor(bufferSize,1,1);
+    let phase = 0;
+    node.onaudioprocess = e=>{
+      const out = e.outputBuffer.getChannelData(0);
+      for(let i=0;i<bufferSize;i++){
+        phase += 0.0001;
+        const env = (Math.sin(phase)+1)/2;
+        out[i] = (Math.random()*2-1)*0.2*env;
+      }
+    };
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 800;
+    node.connect(filter);
+    filter.connect(audioCtx.destination);
+    audioNodes.push(node);
+  } else if(type==="forest"){
+    // Gentle high-pass noise for forest
+    const bufferSize = 4096;
+    const node = audioCtx.createScriptProcessor(bufferSize,1,1);
+    node.onaudioprocess = e=>{
+      const out = e.outputBuffer.getChannelData(0);
+      for(let i=0;i<bufferSize;i++) out[i] = (Math.random()*2-1)*0.08;
+    };
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = 2000;
+    node.connect(filter);
+    filter.connect(audioCtx.destination);
+    audioNodes.push(node);
+  } else if(type==="fire"){
+    // Low rumble for fire
+    const bufferSize = 4096;
+    const node = audioCtx.createScriptProcessor(bufferSize,1,1);
+    node.onaudioprocess = e=>{
+      const out = e.outputBuffer.getChannelData(0);
+      for(let i=0;i<bufferSize;i++) out[i] = (Math.random()*2-1)*0.12;
+    };
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 300;
+    node.connect(filter);
+    filter.connect(audioCtx.destination);
+    audioNodes.push(node);
+  }
+}
+
+function postCommunity(){
+  if(!state.draft.trim()) return;
+  const posts = [{id:Date.now(),user:"You",avatar:"YO",text:state.draft,likes:0,replies:0,time:"Just now"},...state.posts];
+  setState({posts,draft:""});
+  if(!state.completed.community) markDone("community");
+}
+
+// ── RENDER HELPERS ────────────────────────────────────────────────────────
+function completedCount(){return Object.values(state.completed).filter(Boolean).length;}
+
+// ── SECTION RENDERERS ─────────────────────────────────────────────────────
+function renderBreathe(){
+  const curr = BREATH_PHASES[state.breathePhase];
+  let phaseElapsed = state.breatheSeconds;
+  for(let i=0;i<state.breathePhase;i++) phaseElapsed -= BREATH_PHASES[i].duration;
+  const pct = Math.min(phaseElapsed/curr.duration,1);
+  let scale = 0.8;
+  if(curr.label==="Inhale") scale=0.6+pct*0.4;
+  else if(curr.label==="Exhale") scale=1-pct*0.4;
+  else if(curr.label==="Hold") scale=1;
+
+  return `<div class="breathe-center">
+    <h2>Breathe & Reset</h2>
+    <p class="subtitle">Box breathing · 5 cycles to complete</p>
+    <div class="breathe-circle-wrap">
+      <div class="breathe-glow" style="background:${curr.color}22;transform:scale(${scale+0.2})"></div>
+      <div class="breathe-circle" style="background:linear-gradient(135deg,${curr.color}44,${curr.color}88);border:2px solid ${curr.color}66;transform:scale(${scale})">
+        <div>
+          <div class="breathe-label" style="color:${curr.color}">${curr.label}</div>
+          <div class="breathe-timer">${curr.duration-phaseElapsed}s</div>
+        </div>
+      </div>
+    </div>
+    <div class="breathe-phases">
+      ${BREATH_PHASES.map((p,i)=>`<div class="phase-item" style="opacity:${i===state.breathePhase?1:0.3}">
+        <div class="phase-dot" style="background:${p.color}"></div>
+        <div class="phase-label">${p.label}<br>${p.duration}s</div>
+      </div>`).join("")}
+    </div>
+    <div class="cycles-text">Cycles: <strong style="color:#3B82F6">${state.breatheCycles}/5</strong></div>
+    <button onclick="toggleBreathe()" class="${state.breatheRunning?'pause-btn':'start-btn'}">${state.breatheRunning?"⏸ Pause":"▶ Start"}</button>
+    ${state.completed.breathe?'<div class="done-text">✓ Completed today</div>':""}
+  </div>`;
+}
+
+function renderSounds(){
+  const t = state.soundTimer;
+  const mm = String(Math.floor(t/60)).padStart(2,"0");
+  const ss = String(t%60).padStart(2,"0");
+  return `<div>
+    <h2>Nature Sounds</h2>
+    <p class="subtitle">Ambient audio for calm and focus</p>
+    <div class="sounds-grid">
+      ${SOUNDS.map(s=>`<button onclick="toggleSound('${s.id}')" class="sound-btn ${state.activeSound===s.id?'active':'inactive'}">
+        <div class="sound-emoji">${s.emoji}</div>
+        <div class="sound-name">${s.label}</div>
+        ${state.activeSound===s.id?'<div class="sound-playing">● Playing</div>':""}
+      </button>`).join("")}
+    </div>
+    ${state.activeSound?`<div class="timer-display">
+      <div class="timer-label">Listening time</div>
+      <div class="timer-time">${mm}:${ss}</div>
+      <div class="timer-hint">1 min to complete this task</div>
+    </div>`:""}
+    ${state.completed.sounds?'<div class="done-text">✓ Completed today</div>':""}
+  </div>`;
+}
+
+function renderJournal(){
+  const act = state.selectedActivity;
+  return `<div>
+    <h2>Post-Workout Journal</h2>
+    <p class="subtitle">Reflect on your session</p>
+    ${act?`<div class="activity-ref">
+      <div class="activity-ref-label">🟠 Reflecting on Strava activity</div>
+      <div class="activity-ref-name">${act.name}</div>
+      <div class="activity-ref-stats">${fmtDist(act.distance)} · ${fmtTime(act.moving_time)} · ${fmtPace(act.average_speed,act.type)}${act.average_heartrate?" · ❤️ "+Math.round(act.average_heartrate)+" bpm":""}</div>
+    </div>`:""}
+    <div class="prompt-tabs">
+      ${JOURNAL_PROMPTS.map((_,i)=>`<button onclick="setState({journalPrompt:${i}})" class="prompt-tab ${state.journalPrompt===i?'active':'inactive'}">${i+1}</button>`).join("")}
+    </div>
+    <div class="card">
+      <div class="prompt-text">"${JOURNAL_PROMPTS[state.journalPrompt]}"</div>
+      <textarea id="journalTA" onkeyup="setState({journalEntry:this.value})" placeholder="Write freely — no judgement here...">${state.journalEntry}</textarea>
+      <div class="char-count">${state.journalEntry.length} characters</div>
+    </div>
+    ${state.journalSaved?
+      '<div class="success-card">✓ Entry saved — well reflected!</div>':
+      `<button onclick="saveJournal()" class="btn-primary" ${state.journalEntry.trim().length<20?"disabled":""}>Save Entry</button>`}
+  </div>`;
+}
+
+function saveJournal(){
+  if(state.journalEntry.trim().length<20) return;
+  setState({journalSaved:true});
+  if(!state.completed.journal) markDone("journal");
+}
+
+function renderProgress(){
+  const connected = !!state.stravaToken;
+  return `<div>
+    <h2>Progress Log</h2>
+    <p class="subtitle">Your real training data from Strava</p>
+    ${!connected?`<div class="connect-card">
+      ${state.stravaLoading?`<div style="font-size:36px;margin-bottom:12px">⏳</div><div style="font-weight:700;margin-bottom:6px">Connecting to Strava…</div>`:
+      `<div class="connect-emoji">🟠</div>
+      <div class="connect-title">Connect Strava</div>
+      <div class="connect-desc">Link your Strava account to pull in real activities, then add a mood tag and reflection to each one.</div>
+      ${state.stravaError?`<div class="error-box">⚠️ ${state.stravaError}</div>`:""}
+      <button onclick="stravaConnect()" class="strava-btn">Connect with Strava</button>
+      <div class="connect-hint">You'll be redirected to Strava to authorise</div>`}
+    </div>`:
+    `<div class="athlete-card">
+      <div class="athlete-avatar">${state.stravaAthlete?(state.stravaAthlete.firstname||"S")[0]:"S"}</div>
+      <div style="flex:1">
+        <div class="athlete-name">${state.stravaAthlete?state.stravaAthlete.firstname+" "+state.stravaAthlete.lastname:"Strava Athlete"}</div>
+        <div class="athlete-status">✓ Connected · ${state.stravaActivities.length} activities loaded</div>
+      </div>
+      <button onclick="stravaDisconnect()" class="disconnect-btn">Disconnect</button>
+    </div>
+    ${state.stravaActivities.length===0?
+      `<div class="empty-state"><div class="empty-emoji">🏃</div><div class="empty-title">No recent activities</div><div class="empty-desc">Complete a workout on Strava and it'll appear here</div></div>`:
+      `<div style="font-size:12px;color:#64748B;margin-bottom:12px;font-weight:600;text-transform:uppercase;letter-spacing:1px">Recent Activities</div>
+      ${state.stravaActivities.map(a=>{
+        const emoji = SPORT_EMOJI[a.type]||"🏅";
+        const mood = state.moodTags[a.id];
+        const stats = [
+          ["📏",fmtDist(a.distance)],
+          ["⏱",fmtTime(a.moving_time)],
+          ["⚡",fmtPace(a.average_speed,a.type)],
+          ...(a.average_heartrate?[["❤️",Math.round(a.average_heartrate)+" bpm"]]:[]),
+          ...(a.total_elevation_gain?[["⛰️",Math.round(a.total_elevation_gain)+"m"]]:[]),
+        ];
+        return `<div class="activity-card">
+          <div class="activity-header">
+            <div>
+              <div class="activity-name">${emoji} ${a.name}</div>
+              <div class="activity-meta">${fmtDate(a.start_date_local)} · ${a.type}</div>
+            </div>
+          </div>
+          <div class="stats-grid">
+            ${stats.map(([icon,val])=>`<div class="stat-box"><div class="stat-icon">${icon}</div><div class="stat-val">${val}</div></div>`).join("")}
+          </div>
+          <div class="mood-section">
+            <div class="mood-label">How did it feel?</div>
+            <div class="mood-tags">
+              ${MOOD_TAGS.map(m=>`<button onclick="toggleMood(${a.id},'${m}')" class="mood-tag ${mood===m?'active':'inactive'}">${m}</button>`).join("")}
+            </div>
+          </div>
+          <button onclick="selectActivity(${a.id})" class="reflect-btn">📓 Reflect on this activity →</button>
+        </div>`;
+      }).join("")}`
+    }`}
+    ${state.completed.progress?'<div class="done-text">✓ Completed today</div>':""}
+  </div>`;
+}
+
+function toggleMood(actId, mood){
+  const moodTags = {...state.moodTags,[actId]:state.moodTags[actId]===mood?null:mood};
+  setState({moodTags});
+}
+
+function selectActivity(actId){
+  const act = state.stravaActivities.find(a=>a.id===actId);
+  setState({selectedActivity:act,tab:"journal"});
+}
+
+function renderCommunity(){
+  return `<div>
+    <h2>Community</h2>
+    <p class="subtitle">Ask, share, connect</p>
+    <div class="post-box">
+      <textarea id="draftTA" onkeyup="setState({draft:this.value})" placeholder="Share a win, ask a question, or drop some wisdom..." style="margin-bottom:10px">${state.draft}</textarea>
+      <div style="text-align:right">
+        <button onclick="postCommunity()" class="btn-secondary" style="${state.draft.trim()?'background:linear-gradient(135deg,#2563EB,#0891B2)':'background:#334155;color:#475569'}"
+          ${!state.draft.trim()?"disabled":""}>Post</button>
+      </div>
+    </div>
+    ${state.posts.map(p=>`<div class="post-item">
+      <div class="post-header">
+        <div class="post-avatar">${p.avatar}</div>
+        <div><div class="post-user">${p.user}</div><div class="post-time">${p.time}</div></div>
+      </div>
+      <div class="post-text">${p.text}</div>
+      <div class="post-actions"><span>👍 ${p.likes}</span><span>💬 ${p.replies} replies</span></div>
+    </div>`).join("")}
+    ${state.completed.community?'<div class="done-text">✓ Completed today</div>':""}
+  </div>`;
+}
+
+// ── MAIN RENDER ───────────────────────────────────────────────────────────
+function render(){
+  const done = completedCount();
+  const pct = (done/5)*100;
+
+  document.getElementById("app").innerHTML = `
+    <div class="header">
+      <div class="logo-wrap">${logoSVG(44)}</div>
+      <div class="header-text">
+        <div class="app-title">Stride <span>&</span> Reflect</div>
+        <div class="app-sub">Post-workout recovery & reflection</div>
+      </div>
+      <div class="streak-wrap">
+        <div class="streak-fire">🔥</div>
+        <div class="streak-count">${state.streak} day${state.streak!==1?"s":""}</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span class="progress-label">Today's reset</span>
+        <span class="progress-count">${done}/5 done</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" style="width:${pct}%"></div>
+      </div>
+      <div class="progress-dots">
+        ${TABS.map(t=>`<div class="progress-dot ${state.completed[t.id]?"done":"todo"}">${state.completed[t.id]?"✓":t.emoji}</div>`).join("")}
+      </div>
+    </div>
+
+    ${state.showCelebration?`<div class="celebration">
+      <button class="celebration-close" onclick="setState({showCelebration:false})">×</button>
+      <div class="celebration-emoji">🎉</div>
+      <div class="celebration-title">Daily reset complete!</div>
+      <div class="celebration-text">You've completed all 5 tasks. Your streak is now <strong>${state.streak} days</strong> — keep showing up for yourself!</div>
+    </div>`:""}
+
+    <div class="tabs">
+      ${TABS.map(t=>`<button onclick="setState({tab:'${t.id}'})" class="tab ${state.tab===t.id?'active':'inactive'}">
+        <span class="tab-emoji">${t.emoji}</span>${t.label}
+        ${state.completed[t.id]?'<span class="tab-dot"></span>':""}
+      </button>`).join("")}
+    </div>
+
+    <div class="content">
+      ${state.tab==="breathe"?renderBreathe():""}
+      ${state.tab==="sounds"?renderSounds():""}
+      ${state.tab==="journal"?renderJournal():""}
+      ${state.tab==="progress"?renderProgress():""}
+      ${state.tab==="community"?renderCommunity():""}
+    </div>
+  `;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+handleOAuthCallback().then(()=>render());
+</script>
+</body>
+</html>
